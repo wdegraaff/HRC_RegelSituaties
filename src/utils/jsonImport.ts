@@ -121,21 +121,68 @@ export function buildSituationDuplicateKey(
   return `${item.lus}|${holePart}|${textPart}`;
 }
 
+export function buildSituationTitleKey(
+  item: Pick<CreateSituationInput, 'lus' | 'hole' | 'title'>
+): string | null {
+  const titlePart = item.title.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!titlePart) return null;
+  const holePart = item.hole === null ? 'GEN' : String(item.hole);
+  return `${item.lus}|${holePart}|TITLE|${titlePart}`;
+}
+
+export function findMatchingExistingIndex(
+  item: CreateSituationInput,
+  existing: RuleSituation[]
+): number {
+  const titleKey = buildSituationTitleKey(item);
+  if (titleKey) {
+    const byTitle = existing.findIndex((s) => buildSituationTitleKey(s) === titleKey);
+    if (byTitle !== -1) return byTitle;
+  }
+  const dupKey = buildSituationDuplicateKey(item);
+  return existing.findIndex((s) => buildSituationDuplicateKey(s) === dupKey);
+}
+
+export function analyzeImportMatches(
+  incoming: CreateSituationInput[],
+  existing: RuleSituation[]
+): { newCount: number; matchCount: number; matchedFlags: boolean[] } {
+  let newCount = 0;
+  let matchCount = 0;
+  const matchedFlags: boolean[] = [];
+
+  for (const item of incoming) {
+    const isMatch = findMatchingExistingIndex(item, existing) !== -1;
+    matchedFlags.push(isMatch);
+    if (isMatch) {
+      matchCount += 1;
+    } else {
+      newCount += 1;
+    }
+  }
+
+  return { newCount, matchCount, matchedFlags };
+}
+
 export function partitionImportDuplicates(
   incoming: CreateSituationInput[],
   existing: RuleSituation[]
 ): { unique: CreateSituationInput[]; duplicateCount: number } {
-  const seen = new Set(existing.map((s) => buildSituationDuplicateKey(s)));
+  const working = [...existing];
   const unique: CreateSituationInput[] = [];
   let duplicateCount = 0;
 
   for (const item of incoming) {
-    const key = buildSituationDuplicateKey(item);
-    if (seen.has(key)) {
+    if (findMatchingExistingIndex(item, working) !== -1) {
       duplicateCount += 1;
     } else {
-      seen.add(key);
       unique.push(item);
+      working.push({
+        ...item,
+        id: `temp-${working.length}`,
+        created_at: '',
+        updated_at: '',
+      });
     }
   }
 

@@ -1,11 +1,13 @@
 import { Check, Circle, FileJson, Loader2, Upload, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { LUSSEN, type CreateSituationInput, type RuleSituation } from '../types';
-import { formatLusHoleBadge } from '../utils/filtering';
 import {
-  buildSituationDuplicateKey,
-  partitionImportDuplicates,
-} from '../utils/jsonImport';
+  LUSSEN,
+  type CreateSituationInput,
+  type ImportConflictMode,
+  type RuleSituation,
+} from '../types';
+import { formatLusHoleBadge } from '../utils/filtering';
+import { analyzeImportMatches } from '../utils/jsonImport';
 
 interface ImportPreviewModalProps {
   fileName: string;
@@ -13,7 +15,10 @@ interface ImportPreviewModalProps {
   existingSituations: RuleSituation[];
   isBusy: boolean;
   onClose: () => void;
-  onConfirmImport: (items: CreateSituationInput[], skipDuplicates: boolean) => Promise<boolean>;
+  onConfirmImport: (
+    items: CreateSituationInput[],
+    conflictMode: ImportConflictMode
+  ) => Promise<boolean>;
 }
 
 export function ImportPreviewModal({
@@ -24,15 +29,10 @@ export function ImportPreviewModal({
   onClose,
   onConfirmImport,
 }: ImportPreviewModalProps) {
-  const [skipDuplicates, setSkipDuplicates] = useState(true);
+  const [conflictMode, setConflictMode] = useState<ImportConflictMode>('update');
 
-  const existingKeys = useMemo(
-    () => new Set(existingSituations.map((s) => buildSituationDuplicateKey(s))),
-    [existingSituations]
-  );
-
-  const { unique, duplicateCount } = useMemo(
-    () => partitionImportDuplicates(items, existingSituations),
+  const { newCount, matchCount, matchedFlags } = useMemo(
+    () => analyzeImportMatches(items, existingSituations),
     [items, existingSituations]
   );
 
@@ -44,7 +44,8 @@ export function ImportPreviewModal({
     return counts;
   }, [items]);
 
-  const toImportCount = skipDuplicates ? unique.length : items.length;
+  const activeCount =
+    conflictMode === 'skip' ? newCount : items.length;
 
   return (
     <div
@@ -85,7 +86,7 @@ export function ImportPreviewModal({
 
         {/* Body */}
         <div className="p-5 space-y-4">
-          <div className="rounded-xl border border-[#d8e4d9] bg-[#f7faf7] p-4 space-y-2.5">
+          <div className="rounded-xl border border-[#d8e4d9] bg-[#f7faf7] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-bold text-[#1e2a1f]">
                 {items.length} {items.length === 1 ? 'situatie' : 'situaties'} gevonden in bestand
@@ -104,31 +105,96 @@ export function ImportPreviewModal({
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none pt-1">
-              <input
-                type="checkbox"
-                checked={skipDuplicates}
-                disabled={isBusy}
-                onChange={(e) => setSkipDuplicates(e.target.checked)}
-                className="h-4 w-4 rounded border-[#d8e4d9] accent-[#2f7a32]"
-              />
-              <span>Identieke bestaande situaties overslaan</span>
-            </label>
+            {matchCount > 0 && (
+              <div className="space-y-2 border-t border-[#d8e4d9] pt-2.5">
+                <p className="text-xs font-semibold text-[#1f4d2b]">
+                  {matchCount}{' '}
+                  {matchCount === 1
+                    ? 'situatie komt overeen met een al opgeslagen item'
+                    : 'situaties komen overeen met al opgeslagen items'}{' '}
+                  (zelfde lus, hole en titel/tekst). Wat wil je daarmee doen?
+                </p>
 
-            {duplicateCount > 0 && (
-              <p className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                {skipDuplicates
-                  ? `${duplicateCount} identieke ${duplicateCount === 1 ? 'situatie staat' : 'situaties staan'} al in de database en ${duplicateCount === 1 ? 'wordt' : 'worden'} overgeslagen. Er worden ${unique.length} nieuwe geïmporteerd.`
-                  : `Let op: ${duplicateCount} ${duplicateCount === 1 ? 'situatie komt' : 'situaties komen'} overeen met bestaande items en worden dubbel toegevoegd.`}
-              </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <label
+                    className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer ${
+                      conflictMode === 'update'
+                        ? 'border-[#2f7a32] bg-[#edf4ee] text-[#1f4d2b]'
+                        : 'border-[#d8e4d9] bg-white text-slate-700'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="conflictMode"
+                      checked={conflictMode === 'update'}
+                      disabled={isBusy}
+                      onChange={() => setConflictMode('update')}
+                      className="mt-0.5 accent-[#2f7a32]"
+                    />
+                    <div>
+                      <div className="font-bold">Bestaande bijwerken</div>
+                      <div className="text-[11px] opacity-80">
+                        Vult eerdere versie aan met nieuwe regel/uitleg
+                      </div>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer ${
+                      conflictMode === 'skip'
+                        ? 'border-[#2f7a32] bg-[#edf4ee] text-[#1f4d2b]'
+                        : 'border-[#d8e4d9] bg-white text-slate-700'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="conflictMode"
+                      checked={conflictMode === 'skip'}
+                      disabled={isBusy}
+                      onChange={() => setConflictMode('skip')}
+                      className="mt-0.5 accent-[#2f7a32]"
+                    />
+                    <div>
+                      <div className="font-bold">Overslaan</div>
+                      <div className="text-[11px] opacity-80">
+                        Alleen {newCount} nieuwe toevoegen
+                      </div>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer ${
+                      conflictMode === 'add'
+                        ? 'border-[#2f7a32] bg-[#edf4ee] text-[#1f4d2b]'
+                        : 'border-[#d8e4d9] bg-white text-slate-700'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="conflictMode"
+                      checked={conflictMode === 'add'}
+                      disabled={isBusy}
+                      onChange={() => setConflictMode('add')}
+                      className="mt-0.5 accent-[#2f7a32]"
+                    />
+                    <div>
+                      <div className="font-bold">Als nieuw toevoegen</div>
+                      <div className="text-[11px] opacity-80">
+                        Maakt extra kaarten aan
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
             )}
           </div>
 
           {/* Preview lijst */}
           <div className="max-h-72 overflow-y-auto divide-y divide-[#edf4ee] rounded-xl border border-[#d8e4d9]">
             {items.map((item, idx) => {
-              const isDup = existingKeys.has(buildSituationDuplicateKey(item));
-              const skipped = skipDuplicates && isDup;
+              const isMatch = matchedFlags[idx];
+              const skipped = isMatch && conflictMode === 'skip';
+              const updated = isMatch && conflictMode === 'update';
               const titleText =
                 item.title ||
                 (item.situation.length > 85
@@ -147,9 +213,19 @@ export function ImportPreviewModal({
                       <span className="rounded-full bg-[#1f4d2b] px-2 py-0.5 text-[11px] font-semibold text-white">
                         {formatLusHoleBadge(item.lus, item.hole)}
                       </span>
+                      {updated && (
+                        <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-900">
+                          Wordt bijgewerkt
+                        </span>
+                      )}
                       {skipped && (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
-                          Al aanwezig (overgeslagen)
+                          Overgeslagen
+                        </span>
+                      )}
+                      {!isMatch && (
+                        <span className="rounded-full bg-[#edf4ee] px-2 py-0.5 text-[10px] font-semibold text-[#1f4d2b]">
+                          Nieuw
                         </span>
                       )}
                     </div>
@@ -199,9 +275,9 @@ export function ImportPreviewModal({
             </button>
             <button
               type="button"
-              disabled={isBusy || toImportCount === 0}
+              disabled={isBusy || activeCount === 0}
               onClick={async () => {
-                const ok = await onConfirmImport(items, skipDuplicates);
+                const ok = await onConfirmImport(items, conflictMode);
                 if (ok) onClose();
               }}
               className="inline-flex items-center gap-2 rounded-lg bg-[#2f7a32] px-4 py-2 text-sm font-semibold text-white hover:bg-[#256228] disabled:opacity-50 cursor-pointer"
@@ -215,9 +291,9 @@ export function ImportPreviewModal({
                 <>
                   <Upload className="h-4 w-4" />
                   <span>
-                    {toImportCount === 0
+                    {activeCount === 0
                       ? 'Niets nieuws te importeren'
-                      : `${toImportCount} ${toImportCount === 1 ? 'situatie' : 'situaties'} importeren`}
+                      : `${activeCount} ${activeCount === 1 ? 'situatie' : 'situaties'} verwerken`}
                   </span>
                 </>
               )}

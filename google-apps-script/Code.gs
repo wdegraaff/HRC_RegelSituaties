@@ -376,6 +376,14 @@ function buildDupKey(lus, hole, situationText) {
   return lusPart + '|' + holePart + '|' + textPart;
 }
 
+function buildTitleKey(lus, hole, titleText) {
+  var titlePart = String(titleText || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!titlePart) return '';
+  var lusPart = String(lus || 'A').trim().toUpperCase();
+  var holePart = hole === null || hole === undefined || hole === '' ? 'GEN' : String(Number(hole));
+  return lusPart + '|' + holePart + '|TITLE|' + titlePart;
+}
+
 function handleImportSituations(body) {
   assertAdminToken(body);
 
@@ -383,23 +391,52 @@ function handleImportSituations(body) {
   if (items.length === 0) {
     throw new Error('Geen regelsituaties ontvangen om te importeren.');
   }
-  var skipDuplicates = body.skipDuplicates !== false;
+
+  var conflictMode = String(body.conflictMode || '').toLowerCase();
+  if (conflictMode !== 'update' && conflictMode !== 'skip' && conflictMode !== 'add') {
+    conflictMode = body.skipDuplicates === false ? 'add' : 'skip';
+  }
 
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
     var sheet = getOrCreateSheet();
-    var seen = {};
+    var existingRows = [];
+    var byTitle = {};
+    var byDup = {};
 
-    if (skipDuplicates) {
-      var existing = readAllSituations();
-      for (var i = 0; i < existing.length; i++) {
-        seen[buildDupKey(existing[i].lus, existing[i].hole, existing[i].situation)] = true;
+    if (conflictMode !== 'add') {
+      var lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        var vals = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+        for (var i = 0; i < vals.length; i++) {
+          var row = vals[i];
+          if (!row[0]) continue;
+          var entry = {
+            rowIndex: i + 2,
+            id: String(row[0]),
+            lus: String(row[1] || 'A').trim().toUpperCase(),
+            hole: row[2] === '' || row[2] === null || row[2] === undefined ? '' : Number(row[2]),
+            title: String(row[3] || ''),
+            situation: String(row[4] || ''),
+            rule_applied: String(row[5] || ''),
+            notes: String(row[6] || ''),
+            author: String(row[7] || ''),
+            photosJson: String(row[8] || '[]'),
+            created_at: String(row[9] || ''),
+          };
+          existingRows.push(entry);
+          var tKey = buildTitleKey(entry.lus, entry.hole, entry.title);
+          if (tKey && !byTitle[tKey]) byTitle[tKey] = entry;
+          var dKey = buildDupKey(entry.lus, entry.hole, entry.situation);
+          if (!byDup[dKey]) byDup[dKey] = entry;
+        }
       }
     }
 
     var nowMs = new Date().getTime();
     var rowsToInsert = [];
+    var updatedCount = 0;
     var skippedCount = 0;
 
     for (var j = 0; j < items.length; j++) {
@@ -412,34 +449,99 @@ function handleImportSituations(body) {
         item.hole === null || item.hole === undefined || item.hole === ''
           ? ''
           : Number(item.hole);
-      if (holeVal !== '' && (isNaN(holeVal) || holeVal < 1 || holeVal > 9)) {
+      if (lus === 'ALGEMEEN') {
+        holeVal = '';
+      } else if (holeVal !== '' && (isNaN(holeVal) || holeVal < 1 || holeVal > 9)) {
         holeVal = '';
       }
 
-      if (skipDuplicates) {
-        var key = buildDupKey(lus, holeVal, sitText);
-        if (seen[key]) {
+      var titleText = String(item.title || '').trim();
+      var ruleText = String(item.rule_applied || '').trim();
+      var notesText = String(item.notes || '').trim();
+      var authorText = String(item.author || '').trim();
+      var photos = Array.isArray(item.photos) ? item.photos : [];
+      var ts = new Date(nowMs + j).toISOString();
+
+      var matched = null;
+      if (conflictMode !== 'add') {
+        var tk = buildTitleKey(lus, holeVal, titleText);
+        if (tk && byTitle[tk]) {
+          matched = byTitle[tk];
+        } else {
+          var dk = buildDupKey(lus, holeVal, sitText);
+          if (byDup[dk]) matched = byDup[dk];
+        }
+      }
+
+      if (matched) {
+        if (conflictMode === 'skip') {
           skippedCount += 1;
           continue;
         }
-        seen[key] = true;
+        // conflictMode === 'update': werk bestaande rij bij (behoud foto's/auteur/created_at indien leeg)
+        var finalTitle = titleText || matched.title;
+        var finalRule = ruleText || matched.rule_applied;
+        var finalNotes = notesText || matched.notes;
+        var finalAuthor = authorText || matched.author;
+        var finalPhotosJson = photos.length > 0 ? JSON.stringify(photos) : matched.photosJson;
+        var finalCreated = matched.created_at || ts;
+
+        sheet
+          .getRange(matched.rowIndex, 1, 1, HEADERS.length)
+          .setValues([
+            [
+              matched.id,
+              lus,
+              holeVal,
+              finalTitle,
+              sitText,
+              finalRule,
+              finalNotes,
+              finalAuthor,
+              finalPhotosJson,
+              finalCreated,
+              ts,
+            ],
+          ]);
+        updatedCount += 1;
+        continue;
       }
 
-      var ts = new Date(nowMs + j).toISOString();
-      var photos = Array.isArray(item.photos) ? item.photos : [];
+      var newId = Utilities.getUuid();
+      var newPhotosJson = JSON.stringify(photos);
       rowsToInsert.push([
-        Utilities.getUuid(),
+        newId,
         lus,
         holeVal,
-        String(item.title || '').trim(),
+        titleText,
         sitText,
-        String(item.rule_applied || '').trim(),
-        String(item.notes || '').trim(),
-        String(item.author || '').trim(),
-        JSON.stringify(photos),
+        ruleText,
+        notesText,
+        authorText,
+        newPhotosJson,
         ts,
         ts,
       ]);
+
+      if (conflictMode !== 'add') {
+        var newEntry = {
+          rowIndex: -1,
+          id: newId,
+          lus: lus,
+          hole: holeVal,
+          title: titleText,
+          situation: sitText,
+          rule_applied: ruleText,
+          notes: notesText,
+          author: authorText,
+          photosJson: newPhotosJson,
+          created_at: ts,
+        };
+        var ntk = buildTitleKey(lus, holeVal, titleText);
+        if (ntk && !byTitle[ntk]) byTitle[ntk] = newEntry;
+        var ndk = buildDupKey(lus, holeVal, sitText);
+        if (!byDup[ndk]) byDup[ndk] = newEntry;
+      }
     }
 
     if (rowsToInsert.length > 0) {
@@ -452,6 +554,7 @@ function handleImportSituations(body) {
       data: {
         data: buildAppData(),
         addedCount: rowsToInsert.length,
+        updatedCount: updatedCount,
         skippedCount: skippedCount,
       },
     });

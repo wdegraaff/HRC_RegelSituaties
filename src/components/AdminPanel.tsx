@@ -9,7 +9,12 @@ import {
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { IS_DEMO_MODE } from '../config';
-import type { CreateSituationInput, RuleSituation, SituationPhoto } from '../types';
+import type {
+  CreateSituationInput,
+  ImportConflictMode,
+  RuleSituation,
+  SituationPhoto,
+} from '../types';
 import {
   filterSituations,
   sortSituations,
@@ -32,7 +37,7 @@ interface AdminPanelProps {
   onDeleteSituation: (situation: RuleSituation) => Promise<void>;
   onImportSituations: (
     items: CreateSituationInput[],
-    skipDuplicates: boolean
+    conflictMode: ImportConflictMode
   ) => Promise<boolean>;
   onOpenPhotos: (photos: SituationPhoto[], index: number) => void;
 }

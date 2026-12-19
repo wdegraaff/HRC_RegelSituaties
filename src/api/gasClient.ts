@@ -2,6 +2,7 @@ import { APP_CONFIG } from '../config';
 import type {
   AppData,
   CreateSituationInput,
+  ImportConflictMode,
   ImportSituationsResult,
   SituationPhoto,
   UpdateSituationInput,
@@ -106,16 +107,17 @@ export const gasClient: ApiClient = {
   async importSituations(
     adminToken: string,
     items: CreateSituationInput[],
-    skipDuplicates: boolean
+    conflictMode: ImportConflictMode
   ): Promise<ImportSituationsResult> {
     const res = await callGas<ImportSituationsResult>('importSituations', {
       adminToken,
       items,
-      skipDuplicates,
+      conflictMode,
     });
     return {
       data: normalizeAppData(res.data),
       addedCount: Number(res.addedCount || 0),
+      updatedCount: Number(res.updatedCount || 0),
       skippedCount: Number(res.skippedCount || 0),
     };
   },

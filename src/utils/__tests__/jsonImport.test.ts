@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSampleSituations } from '../../api/sampleData';
 import {
+  analyzeImportMatches,
   parseSituationsImportJson,
   partitionImportDuplicates,
 } from '../jsonImport';
@@ -111,5 +112,36 @@ describe('jsonImport utilities', () => {
     expect(res.duplicateCount).toBe(1);
     expect(res.unique).toHaveLength(1);
     expect(res.unique[0].title).toBe('Nieuw');
+  });
+
+  it('herkent bestaande situaties met dezelfde lus, hole en titel voor update-on-import', () => {
+    const existing = createSampleSituations();
+    const incoming = [
+      {
+        lus: existing[0].lus,
+        hole: existing[0].hole,
+        title: existing[0].title,
+        situation: 'Uitgebreide nieuwe omschrijving.',
+        rule_applied: 'Nieuwe regel.',
+        notes: '',
+        author: '',
+        photos: [],
+      },
+      {
+        lus: 'C' as const,
+        hole: 5,
+        title: 'Elektriciteitshuisje C5',
+        situation: 'Huisje binnen rode hindernis.',
+        rule_applied: 'Geen vrije drop.',
+        notes: '',
+        author: '',
+        photos: [],
+      },
+    ];
+
+    const summary = analyzeImportMatches(incoming, existing);
+    expect(summary.matchCount).toBe(1);
+    expect(summary.newCount).toBe(1);
+    expect(summary.matchedFlags).toEqual([true, false]);
   });
 });

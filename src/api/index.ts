@@ -2,6 +2,7 @@ import { IS_DEMO_MODE } from '../config';
 import type {
   AppData,
   CreateSituationInput,
+  ImportConflictMode,
   ImportSituationsResult,
   LusId,
   RuleSituation,
@@ -29,7 +30,7 @@ export interface ApiClient {
   importSituations(
     adminToken: string,
     items: CreateSituationInput[],
-    skipDuplicates: boolean
+    conflictMode: ImportConflictMode
   ): Promise<ImportSituationsResult>;
 }
 

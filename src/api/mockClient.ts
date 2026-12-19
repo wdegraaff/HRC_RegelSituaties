@@ -2,13 +2,14 @@ import { APP_CONFIG } from '../config';
 import type {
   AppData,
   CreateSituationInput,
+  ImportConflictMode,
   ImportSituationsResult,
   RuleSituation,
   SituationPhoto,
   UpdateSituationInput,
   UploadPhotoInput,
 } from '../types';
-import { partitionImportDuplicates } from '../utils/jsonImport';
+import { findMatchingExistingIndex } from '../utils/jsonImport';
 import { normalizeAppData, type ApiClient } from './index';
 import { createSampleSituations } from './sampleData';
 
@@ -142,21 +143,46 @@ export const mockClient: ApiClient = {
   async importSituations(
     adminToken: string,
     items: CreateSituationInput[],
-    skipDuplicates: boolean
+    conflictMode: ImportConflictMode
   ): Promise<ImportSituationsResult> {
     await delay(550);
     if (adminToken !== DEMO_TOKEN) {
       throw new Error('ADMIN_SESSION_EXPIRED');
     }
-    const existing = readDemoStore();
-    const { unique, duplicateCount } = skipDuplicates
-      ? partitionImportDuplicates(items, existing)
-      : { unique: items, duplicateCount: 0 };
-
+    const next = [...readDemoStore()];
+    const created: RuleSituation[] = [];
     const baseTime = Date.now();
-    const created: RuleSituation[] = unique.map((item, idx) => {
+    let updatedCount = 0;
+    let skippedCount = 0;
+
+    items.forEach((item, idx) => {
       const ts = new Date(baseTime + idx).toISOString();
-      return {
+      const matchIdx =
+        conflictMode === 'add' ? -1 : findMatchingExistingIndex(item, next);
+
+      if (matchIdx !== -1) {
+        if (conflictMode === 'skip') {
+          skippedCount += 1;
+          return;
+        }
+        const prev = next[matchIdx];
+        next[matchIdx] = {
+          ...prev,
+          lus: item.lus,
+          hole: item.hole,
+          title: item.title.trim() || prev.title,
+          situation: item.situation.trim(),
+          rule_applied: item.rule_applied.trim() || prev.rule_applied,
+          notes: item.notes.trim() || prev.notes,
+          author: item.author.trim() || prev.author,
+          photos: item.photos.length > 0 ? item.photos : prev.photos,
+          updated_at: ts,
+        };
+        updatedCount += 1;
+        return;
+      }
+
+      const fresh: RuleSituation = {
         id: `sit-${baseTime}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
         lus: item.lus,
         hole: item.hole,
@@ -169,14 +195,16 @@ export const mockClient: ApiClient = {
         created_at: ts,
         updated_at: ts,
       };
+      created.push(fresh);
+      next.unshift(fresh);
     });
 
-    const next = [...created, ...existing];
     writeDemoStore(next);
     return {
       data: normalizeAppData({ situations: next, requiresClubCodeForPost: false }),
       addedCount: created.length,
-      skippedCount: duplicateCount,
+      updatedCount,
+      skippedCount,
     };
   },
 };

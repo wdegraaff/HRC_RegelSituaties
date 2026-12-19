@@ -24,6 +24,7 @@ import { APP_CONFIG, IS_DEMO_MODE } from './config';
 import type {
   AppData,
   CreateSituationInput,
+  ImportConflictMode,
   LusId,
   ProgressState,
   RuleSituation,
@@ -373,24 +374,24 @@ export function App() {
 
   const handleImportSituations = async (
     items: CreateSituationInput[],
-    skipDuplicates: boolean
+    conflictMode: ImportConflictMode
   ): Promise<boolean> => {
     if (!adminToken) return false;
     setProgress({
       message: `Bezig met importeren van ${items.length} ${items.length === 1 ? 'regelsituatie' : 'regelsituaties'}...`,
-      detail: 'Gegevens worden in één keer weggeschreven naar Google Sheets',
+      detail: 'Gegevens worden verwerkt in Google Sheets',
     });
     try {
-      const res = await apiClient.importSituations(adminToken, items, skipDuplicates);
+      const res = await apiClient.importSituations(adminToken, items, conflictMode);
       setData(res.data);
       setLastSyncedAt(new Date());
-      const skippedText =
-        res.skippedCount > 0
-          ? ` (${res.skippedCount} ${res.skippedCount === 1 ? 'duplicaat' : 'duplicaten'} overgeslagen)`
-          : '';
+      const parts: string[] = [];
+      if (res.addedCount > 0) parts.push(`${res.addedCount} toegevoegd`);
+      if (res.updatedCount > 0) parts.push(`${res.updatedCount} bijgewerkt`);
+      if (res.skippedCount > 0) parts.push(`${res.skippedCount} overgeslagen`);
       showToast(
         'success',
-        `${res.addedCount} ${res.addedCount === 1 ? 'regelsituatie' : 'regelsituaties'} geïmporteerd${skippedText}!`
+        parts.length > 0 ? `Import voltooid: ${parts.join(', ')}.` : 'Import voltooid.'
       );
       return true;
     } catch (err) {

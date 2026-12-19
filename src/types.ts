@@ -82,8 +82,11 @@ export interface ProgressState {
   percent?: number;
 }
 
+export type ImportConflictMode = 'update' | 'skip' | 'add';
+
 export interface ImportSituationsResult {
   data: AppData;
   addedCount: number;
+  updatedCount: number;
   skippedCount: number;
 }
