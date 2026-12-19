@@ -115,72 +115,74 @@ export function SituationFilterBar({
         </div>
       </div>
 
-      {/* Hole filter strip */}
-      <div className="space-y-2 border-t border-[#edf4ee] pt-3">
-        <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Filter op hole{' '}
-          {lusFilter !== 'ALL' ? `(${LUSSEN.find((l) => l.id === lusFilter)?.label})` : ''}
-        </span>
-        <div className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-          <button
-            type="button"
-            onClick={() => onChangeHole('ALL')}
-            className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-              holeFilter === 'ALL'
-                ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
-                : 'border-[#d8e4d9] bg-white text-[#1e2a1f] hover:bg-[#edf4ee]'
-            }`}
-          >
-            Alle
-            <span className="opacity-80">({holeCounts.total})</span>
-          </button>
+      {/* Hole filter strip (alleen tonen wanneer relevant, niet bij Algemeen hele baan) */}
+      {lusFilter !== 'ALGEMEEN' && (
+        <div className="space-y-2 border-t border-[#edf4ee] pt-3">
+          <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Filter op hole{' '}
+            {lusFilter !== 'ALL' ? `(${LUSSEN.find((l) => l.id === lusFilter)?.label})` : ''}
+          </span>
+          <div className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <button
+              type="button"
+              onClick={() => onChangeHole('ALL')}
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                holeFilter === 'ALL'
+                  ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
+                  : 'border-[#d8e4d9] bg-white text-[#1e2a1f] hover:bg-[#edf4ee]'
+              }`}
+            >
+              Alle
+              <span className="opacity-80">({holeCounts.total})</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onChangeHole('GENERAL')}
-            className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-              holeFilter === 'GENERAL'
-                ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
-                : holeCounts.general > 0
-                  ? 'border-[#d8e4d9] bg-[#f7faf7] text-[#1f4d2b] hover:bg-[#edf4ee]'
-                  : 'border-[#e6eee7] bg-white text-slate-400 hover:bg-[#f5f7f5]'
-            }`}
-          >
-            Algemeen
-            <span>({holeCounts.general})</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => onChangeHole('GENERAL')}
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                holeFilter === 'GENERAL'
+                  ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
+                  : holeCounts.general > 0
+                    ? 'border-[#d8e4d9] bg-[#f7faf7] text-[#1f4d2b] hover:bg-[#edf4ee]'
+                    : 'border-[#e6eee7] bg-white text-slate-400 hover:bg-[#f5f7f5]'
+              }`}
+            >
+              Algemeen
+              <span>({holeCounts.general})</span>
+            </button>
 
-          {HOLES.map((holeNum) => {
-            const count = holeCounts.holes[holeNum] ?? 0;
-            const active = holeFilter === holeNum;
-            return (
-              <button
-                key={holeNum}
-                type="button"
-                onClick={() => onChangeHole(holeNum)}
-                className={`shrink-0 inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
-                    : count > 0
-                      ? 'border-[#c5dcc7] bg-[#edf4ee]/70 text-[#1f4d2b] hover:bg-[#edf4ee]'
-                      : 'border-[#e6eee7] bg-white text-slate-400 hover:bg-[#f5f7f5]'
-                }`}
-              >
-                <span>Hole {holeNum}</span>
-                {count > 0 && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                      active ? 'bg-white/25 text-white' : 'bg-[#2f7a32] text-white'
-                    }`}
-                  >
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+            {HOLES.map((holeNum) => {
+              const count = holeCounts.holes[holeNum] ?? 0;
+              const active = holeFilter === holeNum;
+              return (
+                <button
+                  key={holeNum}
+                  type="button"
+                  onClick={() => onChangeHole(holeNum)}
+                  className={`shrink-0 inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
+                      : count > 0
+                        ? 'border-[#c5dcc7] bg-[#edf4ee]/70 text-[#1f4d2b] hover:bg-[#edf4ee]'
+                        : 'border-[#e6eee7] bg-white text-slate-400 hover:bg-[#f5f7f5]'
+                  }`}
+                >
+                  <span>Hole {holeNum}</span>
+                  {count > 0 && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                        active ? 'bg-white/25 text-white' : 'bg-[#2f7a32] text-white'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Zoekbalk */}
       <div className="relative border-t border-[#edf4ee] pt-3">

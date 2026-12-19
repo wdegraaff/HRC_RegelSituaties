@@ -411,7 +411,7 @@ export function App() {
 
   const handleStartNewForFilter = (lus: LusFilter, hole: HoleFilter) => {
     setPrefillLus(lus === 'ALL' ? 'A' : lus);
-    setPrefillHole(typeof hole === 'number' ? hole : null);
+    setPrefillHole(lus === 'ALGEMEEN' ? null : typeof hole === 'number' ? hole : null);
     setPublicTab('create');
   };
 
@@ -437,7 +437,7 @@ export function App() {
                 {APP_CONFIG.appName} — {APP_CONFIG.clubName}
               </h1>
               <p className="text-xs text-white/75">
-                Overzicht per lus (A, B, C &amp; Par 3) en per hole
+                Overzicht per lus (A, B, C, Par 3), per hole &amp; algemeen (hele baan)
               </p>
             </div>
           </div>

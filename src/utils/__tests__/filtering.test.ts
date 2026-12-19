@@ -49,5 +49,6 @@ describe('filtering utilities', () => {
   it('formatteert badges correct', () => {
     expect(formatLusHoleBadge('A', null)).toBe('Lus A · Algemeen');
     expect(formatLusHoleBadge('PAR3', 4)).toBe('Par 3 · Hole 4');
+    expect(formatLusHoleBadge('ALGEMEEN', null)).toBe('Algemeen · Hele baan');
   });
 });

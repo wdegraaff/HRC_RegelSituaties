@@ -14,8 +14,11 @@ function parseLusStrict(value: unknown, itemIndex: number): LusId {
   if (s === 'B' || s === 'LUSB') return 'B';
   if (s === 'C' || s === 'LUSC') return 'C';
   if (s === 'PAR3' || s === 'P3') return 'PAR3';
+  if (s === 'ALGEMEEN' || s === 'HELEBAAN' || s === 'GENERAL' || s === 'BAANBREED') {
+    return 'ALGEMEEN';
+  }
   throw new Error(
-    `Item #${itemIndex + 1}: ongeldige lus "${String(value ?? '')}". Gebruik A, B, C of PAR3.`
+    `Item #${itemIndex + 1}: ongeldige lus "${String(value ?? '')}". Gebruik A, B, C, PAR3 of ALGEMEEN.`
   );
 }
 
@@ -94,9 +97,12 @@ export function parseSituationsImportJson(rawText: string): CreateSituationInput
       throw new Error(`Item #${idx + 1}: het veld "situation" (De situatie) is verplicht.`);
     }
 
+    const lus = parseLusStrict(obj.lus, idx);
+    const hole = lus === 'ALGEMEEN' ? null : parseHoleStrict(obj.hole, idx);
+
     return {
-      lus: parseLusStrict(obj.lus, idx),
-      hole: parseHoleStrict(obj.hole, idx),
+      lus,
+      hole,
       title: String(obj.title ?? '').trim(),
       situation,
       rule_applied: String(obj.rule_applied ?? '').trim(),

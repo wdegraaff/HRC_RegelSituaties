@@ -1,4 +1,4 @@
-export type LusId = 'A' | 'B' | 'C' | 'PAR3';
+export type LusId = 'A' | 'B' | 'C' | 'PAR3' | 'ALGEMEEN';
 
 export interface LusInfo {
   id: LusId;
@@ -12,6 +12,12 @@ export const LUSSEN: readonly LusInfo[] = [
   { id: 'B', label: 'Lus B', shortLabel: 'B', description: '9 holes (B1 t/m B9)' },
   { id: 'C', label: 'Lus C', shortLabel: 'C', description: '9 holes (C1 t/m C9)' },
   { id: 'PAR3', label: 'Par 3', shortLabel: 'Par 3', description: '9 holes (Par 3 baan)' },
+  {
+    id: 'ALGEMEEN',
+    label: 'Algemeen',
+    shortLabel: 'Algemeen',
+    description: 'Hele baan (niet lusgebonden)',
+  },
 ] as const;
 
 export const HOLES: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;

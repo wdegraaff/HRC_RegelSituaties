@@ -37,7 +37,7 @@ export function ImportPreviewModal({
   );
 
   const lusBreakdown = useMemo(() => {
-    const counts = { A: 0, B: 0, C: 0, PAR3: 0 };
+    const counts = { A: 0, B: 0, C: 0, PAR3: 0, ALGEMEEN: 0 };
     for (const item of items) {
       counts[item.lus] += 1;
     }

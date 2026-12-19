@@ -8,17 +8,20 @@ const LUS_ORDER: Record<LusId, number> = {
   B: 1,
   C: 2,
   PAR3: 3,
+  ALGEMEEN: 4,
 };
 
 export function getLusLabel(lus: LusId): string {
   return LUSSEN.find((l) => l.id === lus)?.label ?? lus;
 }
 
-export function formatHoleLabel(hole: number | null): string {
+export function formatHoleLabel(hole: number | null, lus?: LusId): string {
+  if (lus === 'ALGEMEEN') return 'Hele baan';
   return hole === null ? 'Algemeen (hele lus)' : `Hole ${hole}`;
 }
 
 export function formatLusHoleBadge(lus: LusId, hole: number | null): string {
+  if (lus === 'ALGEMEEN') return 'Algemeen · Hele baan';
   const lusLabel = getLusLabel(lus);
   return hole === null ? `${lusLabel} · Algemeen` : `${lusLabel} · Hole ${hole}`;
 }
@@ -39,7 +42,7 @@ export function filterSituations(
     if (q) {
       const haystack = [
         getLusLabel(s.lus),
-        formatHoleLabel(s.hole),
+        formatHoleLabel(s.hole, s.lus),
         s.title,
         s.situation,
         s.rule_applied,
@@ -91,7 +94,7 @@ export function groupSituations(situations: RuleSituation[]): SituationGroup[] {
         lus: item.lus,
         lusLabel: getLusLabel(item.lus),
         hole: item.hole,
-        holeLabel: formatHoleLabel(item.hole),
+        holeLabel: formatHoleLabel(item.hole, item.lus),
         items: [],
       };
       map.set(key, group);
@@ -104,7 +107,7 @@ export function groupSituations(situations: RuleSituation[]): SituationGroup[] {
 }
 
 export function countByLus(situations: RuleSituation[]): Record<LusId, number> {
-  const counts: Record<LusId, number> = { A: 0, B: 0, C: 0, PAR3: 0 };
+  const counts: Record<LusId, number> = { A: 0, B: 0, C: 0, PAR3: 0, ALGEMEEN: 0 };
   for (const s of situations) {
     counts[s.lus] += 1;
   }

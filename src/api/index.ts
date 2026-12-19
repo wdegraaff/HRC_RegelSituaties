@@ -33,12 +33,13 @@ export interface ApiClient {
   ): Promise<ImportSituationsResult>;
 }
 
-const VALID_LUSSEN = new Set<LusId>(['A', 'B', 'C', 'PAR3']);
+const VALID_LUSSEN = new Set<LusId>(['A', 'B', 'C', 'PAR3', 'ALGEMEEN']);
 
 export function normalizeLus(value: unknown): LusId {
   const s = String(value || '').trim().toUpperCase();
   if (VALID_LUSSEN.has(s as LusId)) return s as LusId;
   if (s === 'PAR 3' || s === 'PAR-3' || s === 'P3') return 'PAR3';
+  if (s === 'HELE BAAN' || s === 'GENERAL' || s === 'BAANBREED') return 'ALGEMEEN';
   return 'A';
 }
 

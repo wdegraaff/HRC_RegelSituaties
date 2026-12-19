@@ -201,6 +201,10 @@ function getTargetPhotoFolder(lus, hole) {
   var lusCode = String(lus || '').trim().toUpperCase();
   if (!lusCode) return root;
 
+  if (lusCode === 'ALGEMEEN') {
+    return getOrCreateSubfolder(root, 'algemeen');
+  }
+
   var lusFolderName =
     lusCode === 'PAR3' ? 'par_3' : 'lus_' + lusCode.toLowerCase().replace(/[^a-z0-9]/g, '');
   var lusFolder = getOrCreateSubfolder(root, lusFolderName);

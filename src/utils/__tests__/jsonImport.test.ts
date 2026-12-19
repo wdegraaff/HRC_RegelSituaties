@@ -22,10 +22,15 @@ describe('jsonImport utilities', () => {
         hole: 'Algemeen',
         situation: 'Bunkeronderhoud op hele lus.',
       },
+      {
+        lus: 'Algemeen',
+        hole: null,
+        situation: 'Gevaarlijke dieren en broedplaatsen op de hele baan.',
+      },
     ]);
 
     const parsed = parseSituationsImportJson(raw);
-    expect(parsed).toHaveLength(2);
+    expect(parsed).toHaveLength(3);
     expect(parsed[0]).toMatchObject({
       lus: 'A',
       hole: 2,
@@ -42,6 +47,11 @@ describe('jsonImport utilities', () => {
       title: '',
       situation: 'Bunkeronderhoud op hele lus.',
       rule_applied: '',
+    });
+    expect(parsed[2]).toMatchObject({
+      lus: 'ALGEMEEN',
+      hole: null,
+      situation: 'Gevaarlijke dieren en broedplaatsen op de hele baan.',
     });
   });
 

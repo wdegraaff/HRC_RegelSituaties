@@ -83,7 +83,7 @@ export function SituationForm({
 
     const ok = await onSubmit({
       lus,
-      hole,
+      hole: lus === 'ALGEMEEN' ? null : hole,
       title: title.trim(),
       situation: situation.trim(),
       rule_applied: ruleApplied.trim(),
@@ -122,9 +122,9 @@ export function SituationForm({
       {/* Lus keuze */}
       <div className="space-y-2">
         <label className="block text-sm font-semibold text-[#1e2a1f]">
-          Lus <span className="text-red-600">*</span>
+          Lus / bereik <span className="text-red-600">*</span>
         </label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           {LUSSEN.map((item) => {
             const active = lus === item.id;
             return (
@@ -132,7 +132,12 @@ export function SituationForm({
                 key={item.id}
                 type="button"
                 disabled={isSubmitting}
-                onClick={() => setLus(item.id)}
+                onClick={() => {
+                  setLus(item.id);
+                  if (item.id === 'ALGEMEEN') {
+                    setHole(null);
+                  }
+                }}
                 className={`rounded-lg border-2 px-3 py-2.5 text-left transition-all cursor-pointer ${
                   active
                     ? 'border-[#2f7a32] bg-[#2f7a32] text-white shadow-xs'
@@ -149,41 +154,51 @@ export function SituationForm({
         </div>
       </div>
 
-      {/* Hole keuze */}
-      <div className="space-y-2">
-        <label className="block text-sm font-semibold text-[#1e2a1f]">
-          Hole <span className="font-normal text-slate-500">(kies een hole of Algemeen voor de hele lus)</span>
-        </label>
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => setHole(null)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-              hole === null
-                ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
-                : 'border-[#d8e4d9] bg-white text-[#1e2a1f] hover:bg-[#edf4ee]'
-            }`}
-          >
-            Algemeen (hele lus)
-          </button>
-          {HOLES.map((num) => (
+      {/* Hole keuze (alleen bij specifieke lus) */}
+      {lus === 'ALGEMEEN' ? (
+        <div className="rounded-lg border border-[#d8e4d9] bg-[#f7faf7] px-3.5 py-2.5 text-xs text-[#1f4d2b]">
+          Deze situatie geldt voor de <strong>hele baan</strong> (niet gekoppeld aan een specifieke
+          lus of hole).
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-[#1e2a1f]">
+            Hole{' '}
+            <span className="font-normal text-slate-500">
+              (kies een hole of Algemeen voor de hele lus)
+            </span>
+          </label>
+          <div className="flex flex-wrap gap-1.5">
             <button
-              key={num}
               type="button"
               disabled={isSubmitting}
-              onClick={() => setHole(num)}
+              onClick={() => setHole(null)}
               className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                hole === num
+                hole === null
                   ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
                   : 'border-[#d8e4d9] bg-white text-[#1e2a1f] hover:bg-[#edf4ee]'
               }`}
             >
-              Hole {num}
+              Algemeen (hele lus)
             </button>
-          ))}
+            {HOLES.map((num) => (
+              <button
+                key={num}
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => setHole(num)}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  hole === num
+                    ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
+                    : 'border-[#d8e4d9] bg-white text-[#1e2a1f] hover:bg-[#edf4ee]'
+                }`}
+              >
+                Hole {num}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Korte titel */}
       <div className="space-y-1.5">
