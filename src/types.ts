@@ -64,6 +64,9 @@ export interface UploadPhotoInput {
   mimeType: string;
   base64Data: string;
   caption?: string;
+  lus?: LusId;
+  hole?: number | null;
+  title?: string;
 }
 
 export interface ProgressState {

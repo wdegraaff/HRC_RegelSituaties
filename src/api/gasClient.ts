@@ -54,6 +54,9 @@ export const gasClient: ApiClient = {
       mimeType: photo.mimeType,
       base64Data: photo.base64Data,
       caption: photo.caption || '',
+      lus: photo.lus || '',
+      hole: photo.hole === null || photo.hole === undefined ? '' : photo.hole,
+      title: photo.title || '',
       clubCode: auth?.clubCode || '',
       adminToken: auth?.adminToken || '',
     });

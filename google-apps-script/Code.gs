@@ -189,6 +189,37 @@ function getOrCreatePhotoFolder() {
   return folder;
 }
 
+function getOrCreateSubfolder(parentFolder, name) {
+  var existing = parentFolder.getFoldersByName(name);
+  return existing.hasNext() ? existing.next() : parentFolder.createFolder(name);
+}
+
+function getTargetPhotoFolder(lus, hole) {
+  var root = getOrCreatePhotoFolder();
+  var lusCode = String(lus || '').trim().toUpperCase();
+  if (!lusCode) return root;
+
+  var lusFolderName =
+    lusCode === 'PAR3' ? 'par_3' : 'lus_' + lusCode.toLowerCase().replace(/[^a-z0-9]/g, '');
+  var lusFolder = getOrCreateSubfolder(root, lusFolderName);
+
+  var holeStr = hole === null || hole === undefined || hole === '' ? '' : String(hole).trim();
+  var holeNum = holeStr ? Number(holeStr) : NaN;
+  var holeFolderName =
+    !isNaN(holeNum) && holeNum >= 1 && holeNum <= 9 ? 'hole_' + holeNum : 'algemeen';
+
+  return getOrCreateSubfolder(lusFolder, holeFolderName);
+}
+
+function sanitizeFilePart(text) {
+  return String(text || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40);
+}
+
 function readAllSituations() {
   var sheet = getOrCreateSheet();
   var lastRow = sheet.getLastRow();
@@ -271,11 +302,13 @@ function handleUploadPhoto(body) {
   var mimeType = String(body.mimeType || 'image/jpeg');
   var fileName = String(body.fileName || 'foto.jpg');
   var caption = String(body.caption || '').trim();
+  var titleSlug = sanitizeFilePart(body.title);
+  var prefix = titleSlug ? titleSlug + '_' : '';
 
   var bytes = Utilities.base64Decode(base64Data);
-  var blob = Utilities.newBlob(bytes, mimeType, new Date().getTime() + '_' + fileName);
+  var blob = Utilities.newBlob(bytes, mimeType, prefix + new Date().getTime() + '_' + fileName);
 
-  var folder = getOrCreatePhotoFolder();
+  var folder = getTargetPhotoFolder(body.lus, body.hole);
   var file = folder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 

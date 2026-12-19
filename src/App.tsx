@@ -164,6 +164,9 @@ export function App() {
           mimeType: item.mimeType,
           base64Data: item.base64Data,
           caption: item.caption.trim() || undefined,
+          lus: payload.lus,
+          hole: payload.hole,
+          title: payload.title,
         },
         auth
       );
