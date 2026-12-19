@@ -4,14 +4,19 @@ import {
   Loader2,
   Lock,
   LogOut,
-  Search,
   ShieldCheck,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { IS_DEMO_MODE } from '../config';
 import type { RuleSituation, SituationPhoto } from '../types';
-import { filterSituations, sortSituations } from '../utils/filtering';
+import {
+  filterSituations,
+  sortSituations,
+  type HoleFilter,
+  type LusFilter,
+} from '../utils/filtering';
 import { SituationCard } from './SituationCard';
+import { SituationFilterBar } from './SituationFilterBar';
 import { SituationForm, type SituationFormPayload } from './SituationForm';
 
 interface AdminPanelProps {
@@ -38,6 +43,8 @@ export function AdminPanel({
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [editing, setEditing] = useState<RuleSituation | null>(null);
+  const [lusFilter, setLusFilter] = useState<LusFilter>('ALL');
+  const [holeFilter, setHoleFilter] = useState<HoleFilter>('ALL');
   const [search, setSearch] = useState('');
 
   const totalPhotos = useMemo(
@@ -46,8 +53,8 @@ export function AdminPanel({
   );
 
   const visibleSituations = useMemo(
-    () => sortSituations(filterSituations(situations, 'ALL', 'ALL', search)),
-    [situations, search]
+    () => sortSituations(filterSituations(situations, lusFilter, holeFilter, search)),
+    [situations, lusFilter, holeFilter, search]
   );
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -192,15 +199,25 @@ export function AdminPanel({
         />
       ) : (
         <>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Zoek situatie om te bewerken of te verwijderen..."
-              className="w-full rounded-xl border border-[#d8e4d9] bg-white py-2 pl-9 pr-3 text-base sm:text-sm focus:border-[#2f7a32] focus:outline-none"
-            />
+          <SituationFilterBar
+            situations={situations}
+            lusFilter={lusFilter}
+            holeFilter={holeFilter}
+            searchQuery={search}
+            searchPlaceholder="Zoek situatie om te bewerken of te verwijderen..."
+            onChangeLus={setLusFilter}
+            onChangeHole={setHoleFilter}
+            onChangeSearch={setSearch}
+            onResetFilters={() => {
+              setLusFilter('ALL');
+              setHoleFilter('ALL');
+              setSearch('');
+            }}
+          />
+
+          <div className="text-xs text-slate-600 px-1">
+            <strong>{visibleSituations.length}</strong>{' '}
+            {visibleSituations.length === 1 ? 'regelsituatie' : 'regelsituaties'} getoond
           </div>
 
           <div className="space-y-3">
