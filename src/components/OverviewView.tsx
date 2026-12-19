@@ -6,6 +6,8 @@ import {
   groupSituations,
   type HoleFilter,
   type LusFilter,
+  type PhotoPresenceFilter,
+  type RulePresenceFilter,
 } from '../utils/filtering';
 import { SituationCard } from './SituationCard';
 import { SituationFilterBar } from './SituationFilterBar';
@@ -23,17 +25,31 @@ export function OverviewView({
 }: OverviewViewProps) {
   const [lusFilter, setLusFilter] = useState<LusFilter>('ALL');
   const [holeFilter, setHoleFilter] = useState<HoleFilter>('ALL');
+  const [ruleFilter, setRuleFilter] = useState<RulePresenceFilter>('ALL');
+  const [photoFilter, setPhotoFilter] = useState<PhotoPresenceFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
   const filtered = useMemo(
-    () => filterSituations(situations, lusFilter, holeFilter, searchQuery),
-    [situations, lusFilter, holeFilter, searchQuery]
+    () =>
+      filterSituations(
+        situations,
+        lusFilter,
+        holeFilter,
+        searchQuery,
+        ruleFilter,
+        photoFilter
+      ),
+    [situations, lusFilter, holeFilter, searchQuery, ruleFilter, photoFilter]
   );
 
   const groups = useMemo(() => groupSituations(filtered), [filtered]);
 
   const hasActiveFilters =
-    lusFilter !== 'ALL' || holeFilter !== 'ALL' || searchQuery.trim().length > 0;
+    lusFilter !== 'ALL' ||
+    holeFilter !== 'ALL' ||
+    ruleFilter !== 'ALL' ||
+    photoFilter !== 'ALL' ||
+    searchQuery.trim().length > 0;
 
   return (
     <div className="space-y-5">
@@ -41,13 +57,19 @@ export function OverviewView({
         situations={situations}
         lusFilter={lusFilter}
         holeFilter={holeFilter}
+        ruleFilter={ruleFilter}
+        photoFilter={photoFilter}
         searchQuery={searchQuery}
         onChangeLus={setLusFilter}
         onChangeHole={setHoleFilter}
+        onChangeRuleFilter={setRuleFilter}
+        onChangePhotoFilter={setPhotoFilter}
         onChangeSearch={setSearchQuery}
         onResetFilters={() => {
           setLusFilter('ALL');
           setHoleFilter('ALL');
+          setRuleFilter('ALL');
+          setPhotoFilter('ALL');
           setSearchQuery('');
         }}
       />

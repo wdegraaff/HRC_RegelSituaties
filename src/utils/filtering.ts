@@ -2,6 +2,8 @@ import { LUSSEN, type LusId, type RuleSituation } from '../types';
 
 export type LusFilter = 'ALL' | LusId;
 export type HoleFilter = 'ALL' | 'GENERAL' | number;
+export type RulePresenceFilter = 'ALL' | 'FILLED' | 'MISSING';
+export type PhotoPresenceFilter = 'ALL' | 'WITH_PHOTOS' | 'MISSING';
 
 const LUS_ORDER: Record<LusId, number> = {
   A: 0,
@@ -30,7 +32,9 @@ export function filterSituations(
   situations: RuleSituation[],
   lusFilter: LusFilter,
   holeFilter: HoleFilter,
-  searchQuery: string
+  searchQuery: string,
+  ruleFilter: RulePresenceFilter = 'ALL',
+  photoFilter: PhotoPresenceFilter = 'ALL'
 ): RuleSituation[] {
   const q = searchQuery.trim().toLowerCase();
 
@@ -38,6 +42,14 @@ export function filterSituations(
     if (lusFilter !== 'ALL' && s.lus !== lusFilter) return false;
     if (holeFilter === 'GENERAL' && s.hole !== null) return false;
     if (typeof holeFilter === 'number' && s.hole !== holeFilter) return false;
+
+    const hasRule = Boolean(s.rule_applied.trim());
+    if (ruleFilter === 'FILLED' && !hasRule) return false;
+    if (ruleFilter === 'MISSING' && hasRule) return false;
+
+    const hasPhotos = s.photos.length > 0;
+    if (photoFilter === 'WITH_PHOTOS' && !hasPhotos) return false;
+    if (photoFilter === 'MISSING' && hasPhotos) return false;
 
     if (q) {
       const haystack = [
@@ -143,4 +155,40 @@ export function countByHole(
   }
 
   return { general, holes, total };
+}
+
+export function countStatusFilters(
+  situations: RuleSituation[],
+  lusFilter: LusFilter,
+  holeFilter: HoleFilter
+): {
+  ruleFilled: number;
+  ruleMissing: number;
+  withPhotos: number;
+  photoMissing: number;
+} {
+  let ruleFilled = 0;
+  let ruleMissing = 0;
+  let withPhotos = 0;
+  let photoMissing = 0;
+
+  for (const s of situations) {
+    if (lusFilter !== 'ALL' && s.lus !== lusFilter) continue;
+    if (holeFilter === 'GENERAL' && s.hole !== null) continue;
+    if (typeof holeFilter === 'number' && s.hole !== holeFilter) continue;
+
+    if (s.rule_applied.trim()) {
+      ruleFilled += 1;
+    } else {
+      ruleMissing += 1;
+    }
+
+    if (s.photos.length > 0) {
+      withPhotos += 1;
+    } else {
+      photoMissing += 1;
+    }
+  }
+
+  return { ruleFilled, ruleMissing, withPhotos, photoMissing };
 }

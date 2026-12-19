@@ -3,6 +3,7 @@ import { createSampleSituations } from '../../api/sampleData';
 import {
   countByHole,
   countByLus,
+  countStatusFilters,
   filterSituations,
   formatLusHoleBadge,
   groupSituations,
@@ -50,5 +51,28 @@ describe('filtering utilities', () => {
     expect(formatLusHoleBadge('A', null)).toBe('Lus A · Algemeen');
     expect(formatLusHoleBadge('PAR3', 4)).toBe('Par 3 · Hole 4');
     expect(formatLusHoleBadge('ALGEMEEN', null)).toBe('Algemeen · Hele baan');
+  });
+
+  it('filtert en telt op regel-uitleg en foto-aanwezigheid', () => {
+    const extra = [
+      ...samples,
+      {
+        ...samples[0],
+        id: 'missing-rule-sample',
+        rule_applied: '   ',
+        photos: [],
+      },
+    ];
+    const counts = countStatusFilters(extra, 'ALL', 'ALL');
+    expect(counts).toEqual({
+      ruleFilled: 5,
+      ruleMissing: 1,
+      withPhotos: 4,
+      photoMissing: 2,
+    });
+    expect(filterSituations(extra, 'ALL', 'ALL', '', 'MISSING', 'ALL')).toHaveLength(1);
+    expect(filterSituations(extra, 'ALL', 'ALL', '', 'FILLED', 'ALL')).toHaveLength(5);
+    expect(filterSituations(extra, 'ALL', 'ALL', '', 'ALL', 'MISSING')).toHaveLength(2);
+    expect(filterSituations(extra, 'ALL', 'ALL', '', 'ALL', 'WITH_PHOTOS')).toHaveLength(4);
   });
 });

@@ -20,6 +20,8 @@ import {
   sortSituations,
   type HoleFilter,
   type LusFilter,
+  type PhotoPresenceFilter,
+  type RulePresenceFilter,
 } from '../utils/filtering';
 import { parseSituationsImportJson } from '../utils/jsonImport';
 import { ImportPreviewModal } from './ImportPreviewModal';
@@ -58,6 +60,8 @@ export function AdminPanel({
   const [editing, setEditing] = useState<RuleSituation | null>(null);
   const [lusFilter, setLusFilter] = useState<LusFilter>('ALL');
   const [holeFilter, setHoleFilter] = useState<HoleFilter>('ALL');
+  const [ruleFilter, setRuleFilter] = useState<RulePresenceFilter>('ALL');
+  const [photoFilter, setPhotoFilter] = useState<PhotoPresenceFilter>('ALL');
   const [search, setSearch] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   const [importPreview, setImportPreview] = useState<{
@@ -72,8 +76,11 @@ export function AdminPanel({
   );
 
   const visibleSituations = useMemo(
-    () => sortSituations(filterSituations(situations, lusFilter, holeFilter, search)),
-    [situations, lusFilter, holeFilter, search]
+    () =>
+      sortSituations(
+        filterSituations(situations, lusFilter, holeFilter, search, ruleFilter, photoFilter)
+      ),
+    [situations, lusFilter, holeFilter, search, ruleFilter, photoFilter]
   );
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -263,14 +270,20 @@ export function AdminPanel({
             situations={situations}
             lusFilter={lusFilter}
             holeFilter={holeFilter}
+            ruleFilter={ruleFilter}
+            photoFilter={photoFilter}
             searchQuery={search}
             searchPlaceholder="Zoek situatie om te bewerken of te verwijderen..."
             onChangeLus={setLusFilter}
             onChangeHole={setHoleFilter}
+            onChangeRuleFilter={setRuleFilter}
+            onChangePhotoFilter={setPhotoFilter}
             onChangeSearch={setSearch}
             onResetFilters={() => {
               setLusFilter('ALL');
               setHoleFilter('ALL');
+              setRuleFilter('ALL');
+              setPhotoFilter('ALL');
               setSearch('');
             }}
           />

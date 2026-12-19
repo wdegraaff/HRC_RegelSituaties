@@ -1,21 +1,28 @@
-import { Search, X } from 'lucide-react';
+import { BookOpenCheck, Camera, Search, X } from 'lucide-react';
 import { useMemo } from 'react';
 import { HOLES, LUSSEN, type RuleSituation } from '../types';
 import {
   countByHole,
   countByLus,
+  countStatusFilters,
   type HoleFilter,
   type LusFilter,
+  type PhotoPresenceFilter,
+  type RulePresenceFilter,
 } from '../utils/filtering';
 
 interface SituationFilterBarProps {
   situations: RuleSituation[];
   lusFilter: LusFilter;
   holeFilter: HoleFilter;
+  ruleFilter: RulePresenceFilter;
+  photoFilter: PhotoPresenceFilter;
   searchQuery: string;
   searchPlaceholder?: string;
   onChangeLus: (next: LusFilter) => void;
   onChangeHole: (next: HoleFilter) => void;
+  onChangeRuleFilter: (next: RulePresenceFilter) => void;
+  onChangePhotoFilter: (next: PhotoPresenceFilter) => void;
   onChangeSearch: (next: string) => void;
   onResetFilters: () => void;
 }
@@ -24,10 +31,14 @@ export function SituationFilterBar({
   situations,
   lusFilter,
   holeFilter,
+  ruleFilter,
+  photoFilter,
   searchQuery,
   searchPlaceholder = "Zoek op regelnummer, trefwoord, situatie of notitie (bijv. '16.1', 'bunker', 'out of bounds')...",
   onChangeLus,
   onChangeHole,
+  onChangeRuleFilter,
+  onChangePhotoFilter,
   onChangeSearch,
   onResetFilters,
 }: SituationFilterBarProps) {
@@ -36,9 +47,17 @@ export function SituationFilterBar({
     () => countByHole(situations, lusFilter),
     [situations, lusFilter]
   );
+  const statusCounts = useMemo(
+    () => countStatusFilters(situations, lusFilter, holeFilter),
+    [situations, lusFilter, holeFilter]
+  );
 
   const hasActiveFilters =
-    lusFilter !== 'ALL' || holeFilter !== 'ALL' || searchQuery.trim().length > 0;
+    lusFilter !== 'ALL' ||
+    holeFilter !== 'ALL' ||
+    ruleFilter !== 'ALL' ||
+    photoFilter !== 'ALL' ||
+    searchQuery.trim().length > 0;
 
   return (
     <section className="rounded-xl border border-[#d8e4d9] bg-white p-4 shadow-2xs space-y-4">
@@ -183,6 +202,110 @@ export function SituationFilterBar({
           </div>
         </div>
       )}
+
+      {/* Statusfilters: regel uitleg & foto's */}
+      <div className="space-y-2 border-t border-[#edf4ee] pt-3">
+        <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Filter op status (regel &amp; foto’s)
+        </span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {/* Regel filter */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 mr-0.5">
+              <BookOpenCheck className="h-3.5 w-3.5 text-[#2f7a32]" />
+              Regel:
+            </span>
+            <button
+              type="button"
+              onClick={() => onChangeRuleFilter('ALL')}
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                ruleFilter === 'ALL'
+                  ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
+                  : 'border-[#d8e4d9] bg-white text-[#1e2a1f] hover:bg-[#edf4ee]'
+              }`}
+            >
+              Alle
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChangeRuleFilter(ruleFilter === 'FILLED' ? 'ALL' : 'FILLED')
+              }
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                ruleFilter === 'FILLED'
+                  ? 'border-[#2f7a32] bg-[#2f7a32] text-white'
+                  : 'border-[#d8e4d9] bg-white text-[#1e2a1f] hover:bg-[#edf4ee]'
+              }`}
+            >
+              Ingevuld ({statusCounts.ruleFilled})
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChangeRuleFilter(ruleFilter === 'MISSING' ? 'ALL' : 'MISSING')
+              }
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                ruleFilter === 'MISSING'
+                  ? 'border-amber-600 bg-amber-600 text-white'
+                  : statusCounts.ruleMissing > 0
+                    ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                    : 'border-[#e6eee7] bg-white text-slate-400 hover:bg-[#f5f7f5]'
+              }`}
+            >
+              Missende regel ({statusCounts.ruleMissing})
+            </button>
+          </div>
+
+          {/* Foto's filter */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 mr-0.5">
+              <Camera className="h-3.5 w-3.5 text-[#2f7a32]" />
+              Foto’s:
+            </span>
+            <button
+              type="button"
+              onClick={() => onChangePhotoFilter('ALL')}
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                photoFilter === 'ALL'
+                  ? 'border-[#1f4d2b] bg-[#1f4d2b] text-white'
+                  : 'border-[#d8e4d9] bg-white text-[#1e2a1f] hover:bg-[#edf4ee]'
+              }`}
+            >
+              Alle
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChangePhotoFilter(
+                  photoFilter === 'WITH_PHOTOS' ? 'ALL' : 'WITH_PHOTOS'
+                )
+              }
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                photoFilter === 'WITH_PHOTOS'
+                  ? 'border-[#2f7a32] bg-[#2f7a32] text-white'
+                  : 'border-[#d8e4d9] bg-white text-[#1e2a1f] hover:bg-[#edf4ee]'
+              }`}
+            >
+              Met foto’s ({statusCounts.withPhotos})
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChangePhotoFilter(photoFilter === 'MISSING' ? 'ALL' : 'MISSING')
+              }
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                photoFilter === 'MISSING'
+                  ? 'border-amber-600 bg-amber-600 text-white'
+                  : statusCounts.photoMissing > 0
+                    ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                    : 'border-[#e6eee7] bg-white text-slate-400 hover:bg-[#f5f7f5]'
+              }`}
+            >
+              Missende foto ({statusCounts.photoMissing})
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Zoekbalk */}
       <div className="relative border-t border-[#edf4ee] pt-3">
