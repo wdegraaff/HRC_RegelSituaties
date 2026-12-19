@@ -23,6 +23,7 @@ import { SkeletonList } from './components/SkeletonList';
 import { APP_CONFIG, IS_DEMO_MODE } from './config';
 import type {
   AppData,
+  CreateSituationInput,
   LusId,
   ProgressState,
   RuleSituation,
@@ -370,6 +371,36 @@ export function App() {
     }
   };
 
+  const handleImportSituations = async (
+    items: CreateSituationInput[],
+    skipDuplicates: boolean
+  ): Promise<boolean> => {
+    if (!adminToken) return false;
+    setProgress({
+      message: `Bezig met importeren van ${items.length} ${items.length === 1 ? 'regelsituatie' : 'regelsituaties'}...`,
+      detail: 'Gegevens worden in één keer weggeschreven naar Google Sheets',
+    });
+    try {
+      const res = await apiClient.importSituations(adminToken, items, skipDuplicates);
+      setData(res.data);
+      setLastSyncedAt(new Date());
+      const skippedText =
+        res.skippedCount > 0
+          ? ` (${res.skippedCount} ${res.skippedCount === 1 ? 'duplicaat' : 'duplicaten'} overgeslagen)`
+          : '';
+      showToast(
+        'success',
+        `${res.addedCount} ${res.addedCount === 1 ? 'regelsituatie' : 'regelsituaties'} geïmporteerd${skippedText}!`
+      );
+      return true;
+    } catch (err) {
+      handleAdminError(err, 'Importeren mislukt.');
+      return false;
+    } finally {
+      setProgress(null);
+    }
+  };
+
   const handleResetDemo = () => {
     if (!window.confirm('Alle lokale testgegevens terugzetten naar de beginstand?')) return;
     const fresh = resetDemoStore();
@@ -526,6 +557,7 @@ export function App() {
             onLogout={handleAdminLogout}
             onUpdateSituation={handleUpdateSituation}
             onDeleteSituation={handleDeleteSituation}
+            onImportSituations={handleImportSituations}
             onOpenPhotos={(photos, index) => setLightbox({ photos, index })}
           />
         ) : (

@@ -5,16 +5,19 @@ import {
   Lock,
   LogOut,
   ShieldCheck,
+  Upload,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { IS_DEMO_MODE } from '../config';
-import type { RuleSituation, SituationPhoto } from '../types';
+import type { CreateSituationInput, RuleSituation, SituationPhoto } from '../types';
 import {
   filterSituations,
   sortSituations,
   type HoleFilter,
   type LusFilter,
 } from '../utils/filtering';
+import { parseSituationsImportJson } from '../utils/jsonImport';
+import { ImportPreviewModal } from './ImportPreviewModal';
 import { SituationCard } from './SituationCard';
 import { SituationFilterBar } from './SituationFilterBar';
 import { SituationForm, type SituationFormPayload } from './SituationForm';
@@ -27,6 +30,10 @@ interface AdminPanelProps {
   onLogout: () => Promise<void>;
   onUpdateSituation: (id: string, payload: SituationFormPayload) => Promise<boolean>;
   onDeleteSituation: (situation: RuleSituation) => Promise<void>;
+  onImportSituations: (
+    items: CreateSituationInput[],
+    skipDuplicates: boolean
+  ) => Promise<boolean>;
   onOpenPhotos: (photos: SituationPhoto[], index: number) => void;
 }
 
@@ -38,6 +45,7 @@ export function AdminPanel({
   onLogout,
   onUpdateSituation,
   onDeleteSituation,
+  onImportSituations,
   onOpenPhotos,
 }: AdminPanelProps) {
   const [password, setPassword] = useState('');
@@ -46,6 +54,12 @@ export function AdminPanel({
   const [lusFilter, setLusFilter] = useState<LusFilter>('ALL');
   const [holeFilter, setHoleFilter] = useState<HoleFilter>('ALL');
   const [search, setSearch] = useState('');
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importPreview, setImportPreview] = useState<{
+    fileName: string;
+    items: CreateSituationInput[];
+  } | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const totalPhotos = useMemo(
     () => situations.reduce((sum, s) => sum + s.photos.length, 0),
@@ -86,6 +100,25 @@ export function AdminPanel({
     a.download = `regelsituaties-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleSelectImportFile = async (files: FileList | null) => {
+    setImportError(null);
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    try {
+      const text = await file.text();
+      const items = parseSituationsImportJson(text);
+      setImportPreview({ fileName: file.name, items });
+    } catch (err) {
+      setImportError(
+        err instanceof Error ? err.message : 'Kon JSON-bestand niet inlezen.'
+      );
+    } finally {
+      if (importInputRef.current) {
+        importInputRef.current.value = '';
+      }
+    }
   };
 
   if (!adminToken) {
@@ -166,6 +199,22 @@ export function AdminPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={(e) => void handleSelectImportFile(e.target.files)}
+          />
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => importInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2f7a32] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#256228] disabled:opacity-60 cursor-pointer"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Importeren (JSON)
+          </button>
           <button
             type="button"
             onClick={handleExportBackup}
@@ -184,6 +233,12 @@ export function AdminPanel({
           </button>
         </div>
       </div>
+
+      {importError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+          {importError}
+        </div>
+      )}
 
       {editing ? (
         <SituationForm
@@ -246,6 +301,17 @@ export function AdminPanel({
             )}
           </div>
         </>
+      )}
+
+      {importPreview && (
+        <ImportPreviewModal
+          fileName={importPreview.fileName}
+          items={importPreview.items}
+          existingSituations={situations}
+          isBusy={isBusy}
+          onClose={() => setImportPreview(null)}
+          onConfirmImport={onImportSituations}
+        />
       )}
     </div>
   );

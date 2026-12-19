@@ -57,6 +57,8 @@ function doPost(e) {
         return handleUpdateSituation(body);
       case 'deleteSituation':
         return handleDeleteSituation(body);
+      case 'importSituations':
+        return handleImportSituations(body);
       default:
         return jsonResponse({ ok: false, error: 'Onbekende actie: ' + action });
     }
@@ -358,6 +360,97 @@ function handleCreateSituation(body) {
     ]);
 
     return jsonResponse({ ok: true, data: buildAppData() });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function buildDupKey(lus, hole, situationText) {
+  var lusPart = String(lus || 'A').trim().toUpperCase();
+  var holePart = hole === null || hole === undefined || hole === '' ? 'GEN' : String(Number(hole));
+  var textPart = String(situationText || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return lusPart + '|' + holePart + '|' + textPart;
+}
+
+function handleImportSituations(body) {
+  assertAdminToken(body);
+
+  var items = Array.isArray(body.items) ? body.items : [];
+  if (items.length === 0) {
+    throw new Error('Geen regelsituaties ontvangen om te importeren.');
+  }
+  var skipDuplicates = body.skipDuplicates !== false;
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var sheet = getOrCreateSheet();
+    var seen = {};
+
+    if (skipDuplicates) {
+      var existing = readAllSituations();
+      for (var i = 0; i < existing.length; i++) {
+        seen[buildDupKey(existing[i].lus, existing[i].hole, existing[i].situation)] = true;
+      }
+    }
+
+    var nowMs = new Date().getTime();
+    var rowsToInsert = [];
+    var skippedCount = 0;
+
+    for (var j = 0; j < items.length; j++) {
+      var item = items[j] || {};
+      var sitText = String(item.situation || '').trim();
+      if (!sitText) continue;
+
+      var lus = String(item.lus || 'A').trim().toUpperCase();
+      var holeVal =
+        item.hole === null || item.hole === undefined || item.hole === ''
+          ? ''
+          : Number(item.hole);
+      if (holeVal !== '' && (isNaN(holeVal) || holeVal < 1 || holeVal > 9)) {
+        holeVal = '';
+      }
+
+      if (skipDuplicates) {
+        var key = buildDupKey(lus, holeVal, sitText);
+        if (seen[key]) {
+          skippedCount += 1;
+          continue;
+        }
+        seen[key] = true;
+      }
+
+      var ts = new Date(nowMs + j).toISOString();
+      var photos = Array.isArray(item.photos) ? item.photos : [];
+      rowsToInsert.push([
+        Utilities.getUuid(),
+        lus,
+        holeVal,
+        String(item.title || '').trim(),
+        sitText,
+        String(item.rule_applied || '').trim(),
+        String(item.notes || '').trim(),
+        String(item.author || '').trim(),
+        JSON.stringify(photos),
+        ts,
+        ts,
+      ]);
+    }
+
+    if (rowsToInsert.length > 0) {
+      var startRow = sheet.getLastRow() + 1;
+      sheet.getRange(startRow, 1, rowsToInsert.length, HEADERS.length).setValues(rowsToInsert);
+    }
+
+    return jsonResponse({
+      ok: true,
+      data: {
+        data: buildAppData(),
+        addedCount: rowsToInsert.length,
+        skippedCount: skippedCount,
+      },
+    });
   } finally {
     lock.releaseLock();
   }

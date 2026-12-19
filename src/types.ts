@@ -75,3 +75,9 @@ export interface ProgressState {
   /** 0..100, optioneel voor voortgangsbalk */
   percent?: number;
 }
+
+export interface ImportSituationsResult {
+  data: AppData;
+  addedCount: number;
+  skippedCount: number;
+}

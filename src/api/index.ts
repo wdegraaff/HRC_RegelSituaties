@@ -2,6 +2,7 @@ import { IS_DEMO_MODE } from '../config';
 import type {
   AppData,
   CreateSituationInput,
+  ImportSituationsResult,
   LusId,
   RuleSituation,
   SituationPhoto,
@@ -25,6 +26,11 @@ export interface ApiClient {
     auth?: { adminToken?: string; clubCode?: string }
   ): Promise<AppData>;
   deleteSituation(adminToken: string, situationId: string): Promise<AppData>;
+  importSituations(
+    adminToken: string,
+    items: CreateSituationInput[],
+    skipDuplicates: boolean
+  ): Promise<ImportSituationsResult>;
 }
 
 const VALID_LUSSEN = new Set<LusId>(['A', 'B', 'C', 'PAR3']);
