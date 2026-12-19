@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="200" fill="#d9ecfa" />
+  <rect y="190" width="800" height="310" fill="#4f9442" />
+  <!-- Water hazard left -->
+  <path d="M0 220 Q180 250 215 350 T170 500 L0 500 Z" fill="#2d7fb8" />
+  <path d="M0 230 Q175 260 205 350 T160 500" fill="none" stroke="#7ec4eb" stroke-width="4" />
+  <!-- Trees / rough -->
+  <circle cx="95" cy="185" r="55" fill="#25592b" />
+  <circle cx="165" cy="195" r="45" fill="#2f6e36" />
+  <!-- Red stakes -->
+  <g>
+    <rect x="238" y="255" width="9" height="42" rx="2" fill="#dc2626" />
+    <rect x="262" y="340" width="9" height="46" rx="2" fill="#dc2626" />
+    <rect x="232" y="425" width="9" height="48" rx="2" fill="#dc2626" />
+    <line x1="242" y1="295" x2="266" y2="384" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 5" />
+  </g>
+  <!-- Ball trajectory into hazard -->
+  <path d="M520 350 Q360 250 185 330" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="8 6" />
+  <circle cx="255" cy="307" r="7" fill="#fbbf24" stroke="#1e2a1f" stroke-width="2" />
+  <!-- Label -->
+  <rect x="24" y="24" width="350" height="44" rx="10" fill="rgba(31,77,43,0.88)" />
+  <text x="42" y="52" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Lus B · Hole 6 — Rode hindernis</text>
+</svg>

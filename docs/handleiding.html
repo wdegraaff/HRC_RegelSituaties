@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Handleiding — Lastige Regelsituaties Princenbosch</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 12mm 13mm;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+        color: #1e2a1f;
+        background: #ffffff;
+        font-size: 9.5pt;
+        line-height: 1.45;
+      }
+
+      .page {
+        width: 100%;
+      }
+
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      /* Header banner */
+      .header {
+        background: #1f4d2b;
+        color: #ffffff;
+        border-radius: 10px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 16pt;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .header .subtitle {
+        margin: 3px 0 0;
+        font-size: 9pt;
+        color: rgba(255, 255, 255, 0.82);
+      }
+
+      .header .badge {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 8.5pt;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .intro {
+        background: #edf4ee;
+        border: 1px solid #d0e2d2;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        font-size: 9.2pt;
+      }
+
+      h2 {
+        margin: 0 0 7px;
+        font-size: 11.5pt;
+        color: #1f4d2b;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        border-bottom: 1.5px solid #d8e4d9;
+        padding-bottom: 4px;
+      }
+
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #2f7a32;
+        color: #ffffff;
+        font-size: 9pt;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      ul {
+        margin: 4px 0 10px;
+        padding-left: 18px;
+      }
+
+      li {
+        margin-bottom: 4px;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 6px 0 10px;
+      }
+
+      .pill-ok {
+        display: inline-block;
+        background: #edf4ee;
+        border: 1px solid #bdd9bf;
+        color: #1f4d2b;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 8.2pt;
+        font-weight: 600;
+      }
+
+      .pill-empty {
+        display: inline-block;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        color: #64748b;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 8.2pt;
+        font-weight: 500;
+      }
+
+      .figure {
+        border: 1px solid #d8e4d9;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f5f7f5;
+        margin-bottom: 12px;
+      }
+
+      .figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+        object-position: top;
+      }
+
+      .figure.overview img {
+        max-height: 118mm;
+      }
+
+      .figure.modal img {
+        max-height: 76mm;
+      }
+
+      .figure.form img {
+        max-height: 74mm;
+      }
+
+      .caption {
+        background: #ffffff;
+        border-top: 1px solid #d8e4d9;
+        padding: 5px 10px;
+        font-size: 8pt;
+        color: #475569;
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 12px;
+        align-items: start;
+        margin-bottom: 14px;
+      }
+
+      .tips-box {
+        background: #f7faf7;
+        border: 1px solid #c7dec9;
+        border-left: 4px solid #2f7a32;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-top: 8px;
+      }
+
+      .tips-box h3 {
+        margin: 0 0 5px;
+        font-size: 10pt;
+        color: #1f4d2b;
+      }
+
+      .tips-box ul {
+        margin: 0;
+      }
+
+      .footer {
+        margin-top: 10px;
+        padding-top: 6px;
+        border-top: 1px solid #d8e4d9;
+        display: flex;
+        justify-content: space-between;
+        font-size: 7.8pt;
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- PAGINA 1 -->
+    <div class="page">
+      <div class="header">
+        <div>
+          <h1>Handleiding — Lastige Regelsituaties</h1>
+          <div class="subtitle">Golfclub Princenbosch · Lus A, Lus B, Lus C &amp; Par 3</div>
+        </div>
+        <div class="badge">Gebruikershandleiding</div>
+      </div>
+
+      <div class="intro">
+        Met deze webapplicatie leggen we samen <strong>lastige regelsituaties</strong> op de baan
+        vast per <strong>lus</strong> en per <strong>hole</strong> (of voor een hele lus). Zo kan
+        iedereen snel opzoeken welke regel op een bepaalde plek geldt, notities raadplegen, foto’s
+        bekijken en situaties later aanvullen.
+      </div>
+
+      <h2><span class="step-num">1</span> Regelsituaties opzoeken &amp; filteren</h2>
+      <ul>
+        <li>
+          <strong>Filter op lus:</strong> Kies bovenaan voor <em>Alle lussen</em>, <em>Lus A</em>,
+          <em>Lus B</em>, <em>Lus C</em> of <em>Par 3</em>. Het getal op elke knop toont direct
+          hoeveel situaties er zijn vastgelegd.
+        </li>
+        <li>
+          <strong>Filter op hole:</strong> Kies <em>Alle</em>, <em>Algemeen</em> (geldt voor de hele
+          lus) of <em>Hole 1 t/m 9</em>. Holes met vastgelegde situaties lichten groen op met het
+          aantal meldingen.
+        </li>
+        <li>
+          <strong>Zoekbalk:</strong> Typ een regelnummer (bijv. <code>16.1</code>), een trefwoord
+          (bijv. <code>bunker</code> of <code>out of bounds</code>) of een naam om direct te
+          filteren.
+        </li>
+        <li>
+          <strong>Statusvinkjes op elke kaart:</strong> Op het overzicht zie je per situatie de
+          lus/hole, titel, melder, datum en in één oogopslag wat er al is ingevuld:
+        </li>
+      </ul>
+
+      <div class="pill-row">
+        <span class="pill-ok">✓ Regel</span>
+        <span class="pill-ok">✓ Notities</span>
+        <span class="pill-ok">✓ Foto’s (2)</span>
+        <span class="pill-empty">○ Nog niet ingevuld</span>
+      </div>
+
+      <div class="figure overview">
+        <img src="assets/01-overzicht.png" alt="Overzicht Alle regelsituaties" />
+        <div class="caption">
+          Figuur 1 — Het overzicht met filters per lus en per hole, zoekbalk en compacte kaarten met
+          statusvinkjes.
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>Lastige Regelsituaties — Golfclub Princenbosch</span>
+        <span>Pagina 1 van 2</span>
+      </div>
+    </div>
+
+    <!-- PAGINA 2 -->
+    <div class="page page-break">
+      <h2><span class="step-num">2</span> Situatie openen, bekijken &amp; later aanvullen</h2>
+      <div class="two-col">
+        <div>
+          <ul>
+            <li>
+              <strong>Kaart openen:</strong> Klik op een kaart in het overzicht om alle informatie
+              te zien: <em>De situatie</em>, <em>Toe te passen regel</em>, <em>Notities</em> en
+              eventuele <em>Foto’s</em>.
+            </li>
+            <li>
+              <strong>Foto’s vergroten:</strong> Klik op een foto-miniatuur om deze schermvullend te
+              bekijken (met pijltjes naar volgende/vorige foto).
+            </li>
+            <li>
+              <strong>Later aanvullen / bewerken:</strong> Is de regel nog niet bekend op het moment
+              van melden, of wil je later notities of foto’s toevoegen? Klik rechtsboven of onderaan
+              op <strong>Bewerken</strong>, vul de gegevens aan en klik op
+              <strong>Wijzigingen opslaan</strong>.
+            </li>
+          </ul>
+        </div>
+        <div class="figure modal" style="margin-bottom: 0">
+          <img src="assets/02-detail.png" alt="Detailweergave van een regelsituatie" />
+          <div class="caption">
+            Figuur 2 — Detailvenster van een situatie met de knop <strong>Bewerken</strong> om
+            informatie aan te vullen.
+          </div>
+        </div>
+      </div>
+
+      <h2><span class="step-num">3</span> Nieuwe regelsituatie melden</h2>
+      <div class="two-col">
+        <div>
+          <ul>
+            <li>
+              Klik bovenaan op het tabblad <strong>Nieuwe situatie melden</strong>.
+            </li>
+            <li>
+              Kies de <strong>Lus</strong> (Lus A, B, C of Par 3) en de <strong>Hole</strong> (of
+              <em>Algemeen (hele lus)</em>).
+            </li>
+            <li>
+              Vul een <strong>Korte titel</strong> (optioneel) en <strong>De situatie</strong>
+              (verplicht) in.
+            </li>
+            <li>
+              <strong>Toe te passen regel</strong> en <strong>Notities</strong> kun je direct
+              invullen, maar ook leeg laten om later samen aan te vullen.
+            </li>
+            <li>
+              <strong>Foto’s toevoegen:</strong> Sleep of kies tot <strong>5 foto’s</strong> vanaf
+              telefoon of computer. Foto’s worden automatisch verkleind voor een snelle upload.
+            </li>
+            <li>
+              Klik op <strong>Situatie opslaan</strong>. Tijdens het uploaden en opslaan verschijnt
+              een laadscherm met voortgangsbalk — wacht even tot de groene bevestiging verschijnt.
+            </li>
+          </ul>
+        </div>
+        <div class="figure form" style="margin-bottom: 0">
+          <img src="assets/03-nieuw.png" alt="Formulier Nieuwe regelsituatie toevoegen" />
+          <div class="caption">
+            Figuur 3 — Formulier om een nieuwe situatie per lus en hole vast te leggen (inclusief
+            foto-upload).
+          </div>
+        </div>
+      </div>
+
+      <div class="tips-box">
+        <h3>Handige tips &amp; Beheer</h3>
+        <ul>
+          <li>
+            <strong>Gegevens vernieuwen:</strong> Klik rechtsboven op <strong>Vernieuwen</strong> om
+            de laatste wijzigingen van collega’s uit de database op te halen (het tijdstip staat
+            ernaast).
+          </li>
+          <li>
+            <strong>Clubcode (indien ingesteld):</strong> Als de commissie een gedeelde clubcode
+            heeft ingesteld, vul je deze eenmalig in bij het opslaan; je browser onthoudt de code.
+          </li>
+          <li>
+            <strong>Beheer (slotje rechtsboven / onderaan):</strong> Beschermd met het
+            beheerwachtwoord. Hiermee kunnen beheerders situaties definitief verwijderen (inclusief
+            gekoppelde foto’s) of een <strong>JSON-backup</strong> downloaden.
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer">
+        <span>Lastige Regelsituaties — Golfclub Princenbosch</span>
+        <span>Pagina 2 van 2</span>
+      </div>
+    </div>
+  </body>
+</html>

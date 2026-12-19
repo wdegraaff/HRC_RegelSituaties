@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="190" fill="#d7eaf8" />
+  <rect y="185" width="800" height="315" fill="#4f9442" />
+  <!-- Green -->
+  <ellipse cx="520" cy="255" rx="210" ry="60" fill="#77bf5e" stroke="#45853b" stroke-width="3" />
+  <line x1="535" y1="248" x2="535" y2="135" stroke="#ffffff" stroke-width="4" />
+  <polygon points="535,137 585,151 535,165" fill="#ffffff" />
+  <!-- Greenside bunker -->
+  <path d="M160 320 Q280 265 405 320 Q435 390 330 430 Q180 445 145 380 Z" fill="#ebd9a7" stroke="#c8b279" stroke-width="4" />
+  <!-- Temporary water puddle inside bunker -->
+  <path d="M210 355 Q275 325 345 352 Q365 392 295 408 Q215 408 210 355 Z" fill="#4da3db" opacity="0.85" stroke="#2f7db3" stroke-width="2.5" />
+  <!-- Submerged ball -->
+  <circle cx="282" cy="372" r="9" fill="#ffffff" opacity="0.8" stroke="#1e2a1f" stroke-width="1.5" />
+  <!-- Label -->
+  <rect x="24" y="24" width="380" height="44" rx="10" fill="rgba(31,77,43,0.88)" />
+  <text x="42" y="52" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Par 3 · Hole 4 — Water in bunker</text>
+</svg>

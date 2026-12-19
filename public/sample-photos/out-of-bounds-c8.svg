@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="190" fill="#dceefa" />
+  <rect y="185" width="800" height="315" fill="#529945" />
+  <!-- Out of bounds area right -->
+  <path d="M540 185 L800 185 L800 500 L610 500 Z" fill="#3f7337" />
+  <!-- Fence on the far right -->
+  <g stroke="#78583a" stroke-width="5">
+    <line x1="650" y1="180" x2="725" y2="500" />
+    <line x1="635" y1="230" x2="665" y2="230" />
+    <line x1="660" y1="320" x2="690" y2="320" />
+    <line x1="685" y1="420" x2="715" y2="420" />
+  </g>
+  <!-- White OB stakes -->
+  <g>
+    <rect x="530" y="210" width="10" height="44" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+    <rect x="556" y="315" width="10" height="46" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+    <rect x="582" y="425" width="10" height="48" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+    <line x1="535" y1="254" x2="587" y2="473" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 5" />
+  </g>
+  <!-- Ball between white stakes and fence -->
+  <circle cx="622" cy="360" r="9" fill="#ffffff" stroke="#dc2626" stroke-width="2.5" />
+  <!-- Label -->
+  <rect x="24" y="24" width="380" height="44" rx="10" fill="rgba(31,77,43,0.88)" />
+  <text x="42" y="52" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Lus C · Hole 8 — Out of Bounds</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cfe8f7" />
+      <stop offset="100%" stop-color="#eef7fc" />
+    </linearGradient>
+    <linearGradient id="fairway" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5ca04d" />
+      <stop offset="100%" stop-color="#3c7d36" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="210" fill="url(#sky)" />
+  <rect y="200" width="800" height="300" fill="url(#fairway)" />
+  <!-- Green -->
+  <ellipse cx="260" cy="275" rx="190" ry="62" fill="#77bf5e" stroke="#4f9442" stroke-width="4" />
+  <!-- Flag -->
+  <line x1="250" y1="265" x2="250" y2="145" stroke="#ffffff" stroke-width="4" />
+  <polygon points="250,147 305,163 250,179" fill="#d93829" />
+  <ellipse cx="250" cy="268" rx="6" ry="3" fill="#1e2a1f" />
+  <!-- Schelpenpad rechts -->
+  <path d="M475 205 Q555 290 520 500 L665 500 Q690 295 575 205 Z" fill="#dfd5bf" stroke="#bfb297" stroke-width="4" />
+  <!-- Pebbles on path -->
+  <g fill="#b5a689" opacity="0.65">
+    <circle cx="545" cy="265" r="3" />
+    <circle cx="575" cy="310" r="4" />
+    <circle cx="555" cy="365" r="3.5" />
+    <circle cx="605" cy="390" r="3" />
+    <circle cx="565" cy="445" r="4" />
+    <circle cx="620" cy="460" r="3" />
+  </g>
+  <!-- Golf ball on path -->
+  <circle cx="568" cy="340" r="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2" />
+  <!-- Relief arrow -->
+  <path d="M555 340 Q495 315 445 345" fill="none" stroke="#1f4d2b" stroke-width="4" stroke-dasharray="7 5" />
+  <polygon points="440,348 454,335 456,350" fill="#1f4d2b" />
+  <!-- Label -->
+  <rect x="24" y="24" width="320" height="44" rx="10" fill="rgba(31,77,43,0.88)" />
+  <text x="42" y="52" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Lus A · Hole 3 — Schelpenpad</text>
+</svg>
